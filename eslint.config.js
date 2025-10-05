@@ -19,6 +19,9 @@ export default defineConfig([
   {
     languageOptions: {
       globals: {
+        ElMessage: 'readonly',
+        ElMessageBox: 'readonly',
+        ElLoading: 'readonly',
         ...globals.browser
       }
     }
