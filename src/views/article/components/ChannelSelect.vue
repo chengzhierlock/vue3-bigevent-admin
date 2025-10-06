@@ -6,6 +6,9 @@ import { artGetChannelsService } from '@/api/article'
 defineProps({
   modelValue: {
     type: [Number, String]
+  },
+  width: {
+    type: String
   }
 })
 const emit = defineEmits(['update:modelValue'])
@@ -24,7 +27,7 @@ getChannelList()
     :modelValue="modelValue"
     @update:modelValue="emit('update:modelValue', $event)"
     placeholder="请选择"
-    style="width: 240px"
+    :style="{ width }"
   >
     <el-option
       v-for="channel in channelList"

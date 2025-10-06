@@ -11,3 +11,10 @@ export const artDelChannelService = (id) =>
 
 export const artGetListService = (params) =>
   request.get('/my/article/list', { params })
+
+export const artPublishService = (data) => request.post('/my/article/add', data)
+
+export const artGetDataService = (id) =>
+  request.get('/my/article/info', { params: { id } })
+
+export const artEditService = (data) => request.put('/my/article/info', data)

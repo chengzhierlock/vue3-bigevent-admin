@@ -3,10 +3,11 @@ import { Delete, Edit } from '@element-plus/icons-vue'
 import { ref } from 'vue'
 import { artGetListService } from '@/api/article'
 import { formatTime } from '@/utils/format'
+import ArticleEdit from './components/ArticleEdit.vue'
 import ChannelSelect from './components/ChannelSelect.vue'
 
 const onEditArticle = (row) => {
-  console.log(row)
+  articleEditRef.value.open(row)
 }
 const onDeleteArticle = (row) => {
   console.log(row)
@@ -17,15 +18,23 @@ const params = ref({
   cate_id: '',
   state: ''
 })
+const onAddArticle = () => {
+  articleEditRef.value.open({})
+}
+
 const total = ref(0) //总条数
 const articleList = ref([])
+const loading = ref(false)
+const articleEditRef = ref()
 // const cateId = ref(1428)
 
 const getArticleList = async () => {
+  loading.value = true
   const res = await artGetListService(params.value)
   // console.log(res)
-  articleList.value = res.data.data
+  articleList.value = res.data.data || []
   total.value = res.data.total
+  loading.value = false
 }
 getArticleList()
 
@@ -40,12 +49,33 @@ const onCurrentChange = (page) => {
   params.value.pagenum = page
   getArticleList()
 }
+
+const onSearch = () => {
+  params.value.pagenum = 1
+  getArticleList()
+}
+
+const onReset = () => {
+  params.value.pagenum = 1
+  params.value.cate_id = ''
+  params.value.state = ''
+  getArticleList()
+}
+
+const onSuccess = (type) => {
+  if (type === 'add') {
+    params.value.pagenum = Math.ceil((total.value + 1) / params.value.pagesize)
+    getArticleList()
+  }
+
+  getArticleList()
+}
 </script>
 
 <template>
   <page-container title="文章管理">
     <template #extra>
-      <el-button type="primary">添加文章</el-button>
+      <el-button type="primary" @click="onAddArticle">添加文章</el-button>
     </template>
     <!-- 表单区域 -->
     <el-form inline>
@@ -63,12 +93,12 @@ const onCurrentChange = (page) => {
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary">搜索</el-button>
-        <el-button>重置</el-button>
+        <el-button type="primary" @click="onSearch">搜索</el-button>
+        <el-button @click="onReset">重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 表格区域 -->
-    <el-table :data="articleList" style="width: 100%">
+    <el-table :data="articleList" style="width: 100%" v-loading="loading">
       <el-table-column label="文章标题" prop="title">
         <template #default="{ row }">
           <el-link type="primary" :underline="false">{{ row.title }}</el-link>
@@ -112,6 +142,8 @@ const onCurrentChange = (page) => {
       @size-change="onSizeChange"
       @current-change="onCurrentChange"
     ></el-pagination>
+
+    <article-edit @success="onSuccess" ref="articleEditRef"></article-edit>
   </page-container>
 </template>
 
