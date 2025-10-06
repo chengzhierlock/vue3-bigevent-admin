@@ -18,3 +18,6 @@ export const artGetDataService = (id) =>
   request.get('/my/article/info', { params: { id } })
 
 export const artEditService = (data) => request.put('/my/article/info', data)
+
+export const artDelService = (id) =>
+  request.delete('my/article/info', { params: { id } })
